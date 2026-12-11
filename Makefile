@@ -1,36 +1,38 @@
-# Standardziel, wenn nur "make" eingegeben wird
-.DEFAULT_GOAL := help
+# Makefile for Agentic ALM Project
 
-# Python-Interpreter aus der virtuellen Umgebung nutzen
+# you can run the make commands by e.g. typing 'make test' into your terminal
+
+.DEFAULT_GOAL := help
 PYTHON := .venv/bin/python
 STREAMLIT := .venv/bin/streamlit
 PYTEST := .venv/bin/pytest
 
 .PHONY: help setup run test lint format check clean
 
-help: ## Zeigt alle verfügbaren Befehle an
+help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-15s\033[0m %s\n", $$1, $$2}'
 
-setup: ## Erstellt .venv, installiert Abhängigkeiten und aktiviert pre-commit
+setup:
 	python3 -m venv .venv
 	$(PYTHON) -m pip install --upgrade pip
 	$(PYTHON) -m pip install -e ".[dev]"
 	.venv/bin/pre-commit install
 
-run: ## Startet die Streamlit-App lokal
+run:
 	$(STREAMLIT) run src/app.py
 
-test: ## Führt alle Unit-Tests mit pytest aus
+test:
 	$(PYTEST) -v tests/
 
-format: ## Formatiert den Code automatisch mit black
+format:
 	.venv/bin/black src/ tests/
 
-lint: ## Prüft Code-Stil (flake8) und Typen (mypy)
+lint:
 	.venv/bin/flake8 src/ tests/
 	.venv/bin/mypy src/
 
-check: lint test ## Führt vollständiges Qualitäts-Gate (Linter + Typen + Tests) aus
+check:
+	lint test
 
-clean: ## Entfernt temporäre Cache-Dateien
+clean:
 	rm -rf .pytest_cache .mypy_cache __pycache__ src/__pycache__ tests/__pycache__
