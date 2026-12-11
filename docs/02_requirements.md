@@ -41,15 +41,15 @@ graph TD
     Root --> tests[tests/]
     Root --> data[data/]
     Root --> log[log/]
-    
+
     src --> app_py[src/app.py<br/>UI-Code]
     src --> logic_py[src/logic.py<br/>Geschäftslogik]
-    
+
     docs --> req_01[01_requirements.md]
     docs --> req_02[02_requirements.md]
-    
+
     tests --> test_logic[test_logic.py<br/>Unit-Tests]
-    
+
     data --> todos_json[todos.json<br/>Persistente Daten]
 ```
 
@@ -111,22 +111,22 @@ data/todos.json
 flowchart TD
     subgraph App["TODO Manager App"]
         Header[Header<br/>App-Titel + Export-Menü]
-        
+
         subgraph Filter["Filter-Sektion"]
             StatusFilter[Status-Filter<br/>Checkbox]
             PriorityFilter[Prioritäts-Filter<br/>Selectbox]
             AssigneeFilter[Zuweisungs-Filter<br/>Selectbox/None]
             Suche[Suche<br/>Textfeld]
         end
-        
+
         subgraph TodoListe["TODO-Liste"]
             Card1[TODO-Karte 1<br/>Titel + Beschreibung<br/>Priorität + Status + Assignee<br/>Aktionen: Editieren/Löschen/Status]
             Card2[TODO-Karte 2]
         end
-        
+
         Footer[Footer<br/>Letzter Save + Version]
     end
-    
+
     Header --> Filter
     Filter --> TodoListe
     TodoListe --> Footer
@@ -191,21 +191,21 @@ from logic import TodoManager, get_todos, save_todos
 def main():
     # Initialisierung
     todo_manager = TodoManager()
-    
+
     # Sidebar: Filter
     with st.sidebar:
         # ... Filter-Logik
-    
+
     # Header
     st.header("TODO Manager")
-    
+
     # TODO-Erstellung/Bearbeitung
     # ... Formulare
-    
+
     # TODO-Liste anzeigen
     todos = get_todos()
     # ... Liste rendern
-    
+
     # Export-Funktionen
     # ... CSV/PDF Export
 
@@ -225,26 +225,26 @@ from typing import List, Dict, Optional
 class TodoManager:
     def __init__(self, data_path: str = "data/todos.json"):
         self.data_path = Path(data_path)
-    
+
     def get_todos(self) -> List[Dict]:
         # TODO laden und filtern
-    
+
     def save_todos(self, todos: List[Dict]):
         # TODO speichern
-    
-    def create_todo(self, title: str, description: Optional[str] = None, 
+
+    def create_todo(self, title: str, description: Optional[str] = None,
                     priority: str = "medium", assigned_to_id: Optional[str] = None) -> Dict:
         # neuen TODO erstellen (mit optionaler Zuweisung an Person)
-    
+
     def update_todo(self, todo_id: str, **kwargs) -> bool:
         # TODO aktualisieren (inkl. Zuweisung an Person)
-    
+
     def delete_todo(self, todo_id: str) -> bool:
         # TODO löschen
-    
+
     def toggle_status(self, todo_id: str) -> bool:
         # Status umschalten
-    
+
     def filter_by_assignee(self, user_id: Optional[str]) -> List[Dict]:
         # Filter nach Zuweisung an Person (None = unzugewiesen)
 ```
