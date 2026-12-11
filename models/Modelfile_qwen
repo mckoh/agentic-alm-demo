@@ -1,0 +1,7 @@
+FROM qwen3.5:9b
+
+# Kontextfenster auf 32k Token erhöhen (für Dateizusammenfassungen & Sub-Tasks)
+PARAMETER num_ctx 32768
+
+# Niedrige Temperatur für präzise Zusammenfassungen und Tool-Calls
+PARAMETER temperature 0.2

@@ -1,0 +1,7 @@
+FROM devstral-small-2:24b
+
+# Kontextfenster auf 32k Token erhöhen (wichtig für OpenCode System-Prompts & File-Reads)
+PARAMETER num_ctx 32768
+
+# Niedrige Temperatur für deterministischen Code und zuverlässige Tool-Calls
+PARAMETER temperature 0.15

@@ -1,0 +1,5 @@
+[global]
+server.headThrottleLimit = 15000
+
+[client]
+showErrorDetails = false

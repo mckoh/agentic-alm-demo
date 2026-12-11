@@ -1,0 +1,13 @@
+# Text files should always be treated as text
+*.py text
+*.md text
+*.json text
+*.txt text
+*.toml text
+*.ini text
+*.cfg text
+*.yaml text
+*.yml text
+
+# Line endings
+* text eol=lf
