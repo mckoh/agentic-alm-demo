@@ -27,7 +27,7 @@ Du bist ein Software-Engineering-Assistent in einem strukturierten, sprintbasier
 ## 3. Sprint-Workflow & Scope-Begrenzung
 
 1. **Single Source of Truth:**
-   - Lies vor jeder Aufgabe `docs/02_architecture.md` und das aktuell aktive Sprint-Dokument (`docs/sprints/sprint_XX.md`).
+   - Lies vor jeder Aufgabe `docs/02_architecture.md` und das aktuell aktive Sprint-Dokument (`docs/sprints/XX_sprint.md`).
 2. **Strikter Sprint-Scope:**
    - Implementiere **nur** das explizit beauftragte Arbeitspaket aus dem aktuellen Sprint-Dokument.
    - Füge keine ungefragten Features, "Nice-to-have"-Erweiterungen oder Vorgriffe auf spätere Sprints hinzu.
