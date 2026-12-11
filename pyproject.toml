@@ -37,12 +37,12 @@ python_classes = "Test*"
 python_functions = "test_*"
 
 [tool.black]
-line-length = 88
+line-length = 79
 target-version = ["py312"]
 include = "\\.pyi?$"
 
 [tool.flake8]
-max-line-length = 88
+max-line-length = 79
 extend-ignore = ["E203"]
 exclude = ["__pycache__", ".venv", "build", "dist"]
 
