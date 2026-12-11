@@ -70,6 +70,8 @@ graph TD
       "description": "string (optional)",
       "priority": "low | medium | high",
       "status": "open | completed",
+      "assigned_to_id": "uuid-v4-string (optional)",
+      "assigned_to_name": "string (optional, derived from assigned_to_id)",
       "created_at": "ISO-8601 timestamp",
       "updated_at": "ISO-8601 timestamp"
     }
@@ -86,6 +88,8 @@ graph TD
 | `description` | string | Nein | Detaillierte Beschreibung (optional) |
 | `priority` | enum | Ja | Eine von: low, medium, high |
 | `status` | enum | Ja | Eine von: open, completed |
+| `assigned_to_id` | string (UUID) | Nein | ID der zugewiesenen Person (optional) |
+| `assigned_to_name` | string | Nein | Name der zugewiesenen Person (abgeleitet) |
 | `created_at` | timestamp | Ja | Erstellungszeitpunkt (ISO-8601) |
 | `updated_at` | timestamp | Ja | Letzter Änderungszeitpunkt (ISO-8601) |
 
@@ -111,11 +115,12 @@ flowchart TD
         subgraph Filter["Filter-Sektion"]
             StatusFilter[Status-Filter<br/>Checkbox]
             PriorityFilter[Prioritäts-Filter<br/>Selectbox]
+            AssigneeFilter[Zuweisungs-Filter<br/>Selectbox/None]
             Suche[Suche<br/>Textfeld]
         end
         
         subgraph TodoListe["TODO-Liste"]
-            Card1[TODO-Karte 1<br/>Titel + Beschreibung<br/>Priorität + Status<br/>Aktionen: Editieren/Löschen/Status]
+            Card1[TODO-Karte 1<br/>Titel + Beschreibung<br/>Priorität + Status + Assignee<br/>Aktionen: Editieren/Löschen/Status]
             Card2[TODO-Karte 2]
         end
         
@@ -152,10 +157,11 @@ flowchart TD
 #### 3.3.2 Filter-Sektion
 - Status-Checkbox: "Nur offene TODOs anzeigen"
 - Prioritäts-Selectbox: Alle / Low / Medium / High
+- Zuweisungs-Selectbox: Unzugewiesen / [Liste der Benutzer]
 - Suchfeld: Live-Suche in Titeln und Beschreibungen
 
 #### 3.3.3 TODO-Erstellung/Bearbeitung
-- Formular mit Feldern: Titel, Beschreibung, Priorität
+- Formular mit Feldern: Titel, Beschreibung, Priorität, Assignee (optional)
 - Status-Button: "Als abgeschlossen markieren"
 - Speichern-Button (mit Validierung)
 
@@ -165,6 +171,7 @@ flowchart TD
   - Titel (fett) + Beschreibung (optional, kleiner)
   - Prioritäts-Indikator mit Farbe
   - Status-Icon (✓ für abgeschlossen)
+  - Assignee-Name (falls zugewiesen)
   - Editieren/Löschen/Status-Buttons
 
 #### 3.3.5 Footer
@@ -226,17 +233,20 @@ class TodoManager:
         # TODO speichern
     
     def create_todo(self, title: str, description: Optional[str] = None, 
-                    priority: str = "medium") -> Dict:
-        # neuen TODO erstellen
+                    priority: str = "medium", assigned_to_id: Optional[str] = None) -> Dict:
+        # neuen TODO erstellen (mit optionaler Zuweisung an Person)
     
     def update_todo(self, todo_id: str, **kwargs) -> bool:
-        # TODO aktualisieren
+        # TODO aktualisieren (inkl. Zuweisung an Person)
     
     def delete_todo(self, todo_id: str) -> bool:
         # TODO löschen
     
     def toggle_status(self, todo_id: str) -> bool:
         # Status umschalten
+    
+    def filter_by_assignee(self, user_id: Optional[str]) -> List[Dict]:
+        # Filter nach Zuweisung an Person (None = unzugewiesen)
 ```
 
 ### 4.3 tests/test_logic.py (Unit-Tests)

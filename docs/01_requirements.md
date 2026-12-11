@@ -24,7 +24,15 @@ Eine Streamlit-Anwendung zum Verwalten persönlicher TODOs mit Prioritäten, Fil
 | FR-05 | Prioritätsverwaltung | TODOs können drei Prioritätsstufen haben: Low, Medium, High |
 | FR-06 | Priorität visualisieren | Prioritäten werden farblich dargestellt (z.B. Rot/Gelb/Grün) |
 
-### 2.3 Filter & Suche
+### 2.4 Task-Zuweisung
+
+| ID | Anforderung | Beschreibung |
+|----|-------------|---------------|
+| FR-07 | Zuweisung an Personen | TODOs können einer Person zugewiesen werden |
+| FR-08 | Zuweisungs-Validierung | Nur existierende Benutzer können zugewiesen werden |
+| FR-09 | Zuweisung visualisieren | Name der zugewiesenen Person wird angezeigt |
+
+### 2.5 Filter & Suche
 
 | ID | Anforderung | Beschreibung |
 |----|-------------|---------------|
@@ -43,9 +51,9 @@ Eine Streamlit-Anwendung zum Verwalten persönlicher TODOs mit Prioritäten, Fil
 
 | ID | Anforderung | Beschreibung |
 |----|-------------|---------------|
-| FR-12 | JSON-Speicherung | TODO-Daten werden in einer JSON-Datei persistiert |
-| FR-13 | Auto-Save | Änderungen werden automatisch gespeichert |
-| FR-14 | Backup/Restore | Nutzer kann Daten exportieren und importieren |
+| FR-13 | JSON-Speicherung | TODO-Daten werden in einer JSON-Datei persistiert |
+| FR-14 | Auto-Save | Änderungen werden automatisch gespeichert |
+| FR-15 | Backup/Restore | Nutzer kann Daten exportieren und importieren |
 
 ---
 
@@ -83,9 +91,15 @@ Eine Streamlit-Anwendung zum Verwalten persönlicher TODOs mit Prioritäten, Fil
 - [ ] Drei Stufen verfügbar: Low, Medium, High
 - [ ] Visuelle Unterscheidung durch Farben
 
-### AC-06: Filter & Suche
+### AC-06: Task-Zuweisung
+- [ ] TODOs können einer Person zugewiesen werden
+- [ ] Nur existierende Benutzer können zugewiesen werden
+- [ ] Name der zugewiesenen Person wird angezeigt
+
+### AC-07: Filter & Suche
 - [ ] Filter nach Status funktionieren
 - [ ] Filter nach Priorität funktionieren
+- [ ] Filter nach Zuweisung an Person funktioniert
 - [ ] Textsuche findet in Titel und Beschreibung
 - [ ] Kombinationen von Filtern sind möglich
 
@@ -116,6 +130,7 @@ Eine Streamlit-Anwendung zum Verwalten persönlicher TODOs mit Prioritäten, Fil
 | US-03 | Als Nutzer möchte ich abgeschlossene TODOs markieren, damit ich den Fortschritt sehe | Medium |
 | US-04 | Als Nutzer möchte ich nach TODOs suchen, wenn ich viele habe | Medium |
 | US-05 | Als Nutzer möchte ich meine TODOs exportieren, um sie in anderen Tools zu nutzen | Low |
+| US-06 | Als Nutzer möchte ich TODOs an Personen zuweisen, damit Aufgaben verteilt werden | Medium |
 
 ---
 
@@ -130,6 +145,8 @@ Eine Streamlit-Anwendung zum Verwalten persönlicher TODOs mit Prioritäten, Fil
       "description": "Milk, Bread, Eggs",
       "priority": "high",
       "status": "open",
+      "assigned_to_id": "uuid-der-person",
+      "assigned_to_name": "Max Mustermann",
       "created_at": "2024-12-11T10:30:00Z",
       "updated_at": "2024-12-11T10:30:00Z"
     }
