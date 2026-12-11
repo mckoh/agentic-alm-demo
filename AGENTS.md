@@ -7,3 +7,4 @@
 * **Docker:** Bereite die App nicht auf Docker vor.
 * **Github:** Bereite das Github Repo nicht auf die Zusammenarbeit mit anderen Entwicklern vor (z.B. CHANGELOG.md oder CONTRIBUTING.md).
 * **Grafiken in Dokumentation:** Führe alle Grafiken innerhalb der Dokumentation in Mermaid aus.
+* **Tests:** Führe beim Testen die py-Dateien in test/ mit .venv aus.
