@@ -1,0 +1,1 @@
+# Tech-Stack, Datenmodell, UI-Aufbau
