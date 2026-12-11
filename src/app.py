@@ -3,10 +3,10 @@
 import streamlit as st
 import json
 from logic import TodoManager
-from datetime import datetime
+from datetime import datetime as dt
 
 
-def main():
+def main() -> None:
     """Hauptfunktion der Streamlit App."""
 
     # Initialisierung des TodoManagers
@@ -14,37 +14,38 @@ def main():
 
     # Header
     st.header("TODO Manager")
-    st.subheader(f"Version 1.0 | Letzter Save: {datetime.now().strftime('%Y-%m-%d %H:%M')}")
+    last_save = dt.now().strftime("%Y-%m-%d %H:%M")
+    st.subheader(f"Version 1.0 | Letzter Save: {last_save}")
 
     # Sidebar mit Filtern
     with st.sidebar:
         st.title("Filter")
 
         # Status-Filter
-        show_all = st.checkbox("Alle anzeigen", value=True)
         show_open = st.checkbox("Nur offene TODOs", value=False)
         show_completed = st.checkbox("Nur abgeschlossene TODOs", value=False)
 
         # Prioritäts-Filter
         priority_filter = st.selectbox(
-            "Priorität",
-            ["Alle", "Low", "Medium", "High"]
+            "Priorität", ["Alle", "Low", "Medium", "High"]
         )
-        
+
         # Benutzer-Verwaltung
         if todo_manager.get_all_users():
             user_list = todo_manager.get_all_users()
-            
+
             # Button für Benutzer-Verwaltung
             if st.button("👥 Benutzer verwalten", use_container_width=True):
                 st.subheader("Benutzerliste")
-                
+
                 for user in user_list:
                     st.write(f"• {user['name']} ({user['id']})")
-                
+
                 # Neuen Benutzer hinzufügen
                 new_user_name = st.text_input("Neuen Benutzer hinzufügen:")
-                if new_user_name and st.button("Hinzufügen", use_container_width=True):
+                if new_user_name and st.button(
+                    "Hinzufügen", use_container_width=True
+                ):
                     try:
                         todo_manager.add_user(new_user_name)
                         st.success(f"Benutzer '{new_user_name}' hinzugefügt!")
@@ -54,24 +55,21 @@ def main():
 
         # Filter nach zugewiesener Person
         assignee_filter = st.selectbox(
-            "Zuweisung",
-            ["Alle", "Nach Person filtern"],
-            index=0
+            "Zuweisung", ["Alle", "Nach Person filtern"], index=0
         )
-        
-        if assignee_filter == "Nach Person filtern" and todo_manager.get_all_users():
+        if (
+            assignee_filter == "Nach Person filtern"
+            and todo_manager.get_all_users()
+        ):
             user_list = todo_manager.get_all_users()
             assignee_options = ["Alle"] + [user["name"] for user in user_list]
             selected_assignee = st.selectbox(
-                "Filter nach:",
-                assignee_options,
-                index=1
+                "Filter nach:", assignee_options, index=1
             )
             if selected_assignee != "Alle":
                 # Finden der user_id
                 for user in user_list:
                     if user["name"] == selected_assignee:
-                        assignee_filter_user = user["id"]
                         break
 
         # Suche
@@ -87,13 +85,13 @@ def main():
             title = st.text_input(
                 "Titel",
                 placeholder="z.B. Bericht schreiben...",
-                key="new_title"
+                key="new_title",
             )
 
             description = st.text_area(
                 "Beschreibung (optional)",
                 placeholder="Zusätzliche Details...",
-                key="new_description"
+                key="new_description",
             )
 
         with col2:
@@ -101,18 +99,20 @@ def main():
                 "Priorität",
                 ["Low", "Medium", "High"],
                 index=1,  # Default: Medium
-                key="new_priority"
+                key="new_priority",
             )
-            
+
             # Benutzer-Verwaltung in Sidebar
             if todo_manager.get_all_users():
                 user_list = todo_manager.get_all_users()
-                assignee_options = ["Keine Zuweisung"] + [f"{u['id']} - {u['name']}" for u in user_list]
+                assignee_options = ["Keine Zuweisung"] + [
+                    f"{u['id']} - {u['name']}" for u in user_list
+                ]
                 assigned_to_id = st.selectbox(
                     "Zuweisen an",
                     assignee_options,
                     index=0,  # Default: Keine Zuweisung
-                    key="new_assigned_to"
+                    key="new_assigned_to",
                 )
                 # Nur ID extrahieren wenn nicht "Keine Zuweisung"
                 if assigned_to_id != "Keine Zuweisung":
@@ -127,9 +127,9 @@ def main():
         if submitted and title.strip():
             todo_manager.create_todo(
                 title=title.strip(),
-                description=description.strip() if description else None,
+                description=description if description else None,
                 priority=priority,
-                assigned_to_id=new_assigned_to_id
+                assigned_to_id=new_assigned_to_id,
             )
             st.success("TODO erstellt!")
 
@@ -140,7 +140,7 @@ def main():
     filtered_todos = todos
 
     if show_open and show_completed:
-        filtered_todos = []  # Keine Filterung, wenn beide Checkboxen aktiv sind
+        filtered_todos = []
     elif show_open:
         filtered_todos = todo_manager.filter_by_status("open")
     elif show_completed:
@@ -151,9 +151,12 @@ def main():
 
     if search_query:
         filtered_todos = todo_manager.search_todos(search_query)
-    
+
     # Filter nach Zuweisung anwenden
-    if assignee_filter == "Nach Person filtern" and todo_manager.get_all_users():
+    if (
+        assignee_filter == "Nach Person filtern"
+        and todo_manager.get_all_users()
+    ):
         user_list = todo_manager.get_all_users()
         selected_assignee = None
         for user in user_list:
@@ -177,16 +180,16 @@ def main():
     st.download_button(
         label="📥 CSV exportieren",
         data=csv_data,
-        file_name=f"todos_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
-        mime="text/csv"
+        file_name=f"todos_{dt.now().strftime('%Y%m%d_%H%M%S')}.csv",
+        mime="text/csv",
     )
 
     pdf_data = create_pdf_export(todos)
     st.download_button(
         label="📄 PDF exportieren",
         data=pdf_data,
-        file_name=f"todos_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
-        mime="application/pdf"
+        file_name=f"todos_{dt.now().strftime('%Y%m%d_%H%M%S')}.pdf",
+        mime="application/pdf",
     )
 
     # Backup/Restore
@@ -196,12 +199,12 @@ def main():
     st.download_button(
         label="💾 JSON Backup erstellen",
         data=backup_json,
-        file_name=f"todos_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
-        mime="application/json"
+        file_name=f"backup_{dt.now().strftime('%Y%m%d_%H%M%S')}.json",
+        mime="application/json",
     )
 
 
-def render_todo_card(todo: dict, manager: TodoManager):
+def render_todo_card(todo: dict, manager: TodoManager) -> None:
     """Rendert eine TODO-Karte."""
 
     # Status-Icon
@@ -211,7 +214,7 @@ def render_todo_card(todo: dict, manager: TodoManager):
     priority_colors = {
         "high": "#ef4444",  # Rot
         "medium": "#f59e0b",  # Gelb
-        "low": "#22c55e"  # Grün
+        "low": "#22c55e",  # Grün
     }
 
     priority_color = priority_colors.get(todo["priority"], "#6b7280")
@@ -220,13 +223,16 @@ def render_todo_card(todo: dict, manager: TodoManager):
 
     with col1:
         if todo["status"] == "completed":
-            st.markdown(f"**{todo['title']}** ~~{todo.get('description', '')}~~", unsafe_allow_html=True)
+            st.markdown(
+                f"**{todo['title']}** ~~{todo.get('description')}~~",
+                unsafe_allow_html=True,
+            )
         else:
             st.markdown(f"**{todo['title']}**")
 
         if todo.get("description"):
             st.caption(todo["description"])
-        
+
         # Zuweisung anzeigen
         assigned_to_name = todo.get("assigned_to_name")
         if assigned_to_name:
@@ -235,8 +241,9 @@ def render_todo_card(todo: dict, manager: TodoManager):
     with col2:
         # Prioritäts-Indikator
         st.markdown(
-            f'<span style="color:{priority_color}; font-size:0.8em;">⚡ {todo["priority"].capitalize()}</span>',
-            unsafe_allow_html=True
+            f'<span style="color:{priority_color}; '
+            f'font-size:0.8em;">⚡ {todo["priority"]}</span>',
+            unsafe_allow_html=True,
         )
 
         # Status-Icon
@@ -257,18 +264,20 @@ def render_todo_card(todo: dict, manager: TodoManager):
 
         with col3:
             if st.button("🗑️ Löschen", key=f"delete_{todo['id']}"):
-                confirm_delete = st.session_state.get(f"confirm_{todo['id']}", False)
+                confirm_delete = st.session_state.get(
+                    f"confirm_{todo['id']}", False
+                )
 
                 if confirm_delete:
                     manager.delete_todo(todo["id"])
                     st.success("TODO gelöscht!")
                     st.rerun()
                 else:
-                    st.session_state[f"confirm_{todo['id']}] = True"]
+                    st.session_state[f"confirm_{todo['id']}"] = True
                     st.warning("Bestätigen Sie das Löschen.")
 
 
-def edit_todo(todo: dict, manager: TodoManager):
+def edit_todo(todo: dict, manager: TodoManager) -> None:
     """Bearbeitet einen TODO."""
 
     with st.form(key="edit_form"):
@@ -276,15 +285,13 @@ def edit_todo(todo: dict, manager: TodoManager):
 
         with col1:
             title = st.text_input(
-                "Titel",
-                value=todo["title"],
-                key=f"edit_title_{todo['id']}"
+                "Titel", value=todo["title"], key=f"edit_title_{todo['id']}"
             )
 
             description = st.text_area(
                 "Beschreibung (optional)",
                 value=todo.get("description", ""),
-                key=f"edit_desc_{todo['id']}"
+                key=f"edit_desc_{todo['id']}",
             )
 
         with col2:
@@ -292,23 +299,32 @@ def edit_todo(todo: dict, manager: TodoManager):
                 "Priorität",
                 ["Low", "Medium", "High"],
                 index=["Low", "Medium", "high"].index(todo["priority"]),
-                key=f"edit_priority_{todo['id']}"
+                key=f"edit_priority_{todo['id']}",
             )
-            
+
             # Zuweisung bearbeiten
             if manager.get_all_users():
                 user_list = manager.get_all_users()
-                assignee_options = ["Keine Zuweisung"] + [f"{u['id']} - {u['name']}" for u in user_list]
+                assignee_options = ["Keine Zuweisung"] + [
+                    f"{u['id']} - {u['name']}" for u in user_list
+                ]
                 current_assigned_to_id = todo.get("assigned_to_id")
                 if current_assigned_to_id:
-                    current_index = next((i for i, opt in enumerate(assignee_options) if opt.startswith(current_assigned_to_id)), 0)
+                    current_index = next(
+                        (
+                            i
+                            for i, opt in enumerate(assignee_options)
+                            if opt.startswith(current_assigned_to_id)
+                        ),
+                        0,
+                    )
                 else:
                     current_index = 0
                 assigned_to_id = st.selectbox(
                     "Zuweisen an",
                     assignee_options,
                     index=current_index,
-                    key=f"edit_assigned_to_{todo['id']}"
+                    key=f"edit_assigned_to_{todo['id']}",
                 )
                 if assigned_to_id != "Keine Zuweisung":
                     new_assigned_to_id = assigned_to_id.split(" - ")[0]
@@ -326,7 +342,7 @@ def edit_todo(todo: dict, manager: TodoManager):
                     title=title.strip(),
                     description=description.strip() if description else None,
                     priority=priority,
-                    assigned_to_id=new_assigned_to_id
+                    assigned_to_id=new_assigned_to_id,
                 )
                 st.success("TODO aktualisiert!")
                 st.rerun()
@@ -341,7 +357,8 @@ def create_csv_export(todos: list) -> str:
     output = io.StringIO()
 
     # Header
-    output.write("ID,Titel,Beschreibung,Priorität,Status,Zuweisung,Erstellt,Aktualisiert\n")
+    header = "ID,Titel,Beschr.,Prio,Status,Wer,Erstellt,Aktualisiert\n"
+    output.write(header)
 
     # Daten
     for todo in todos:
@@ -349,7 +366,16 @@ def create_csv_export(todos: list) -> str:
         status = "Abgeschlossen" if todo["status"] == "completed" else "Offen"
         assigned_to = todo.get("assigned_to_name") or "-"
 
-        output.write(f'{todo["id"]},"{todo["title"]}","{description}","{todo["priority"]}","{status}",{assigned_to},{todo["created_at"]},{todo["updated_at"]}\n')
+        a = todo["id"]
+        b = todo["title"]
+        c = description
+        d = todo["priority"]
+        e = status
+        f = assigned_to
+        g = todo["created_at"]
+        h = todo["updated_at"]
+        csv_line = f'{a},"{b}","{c}","{d}","{e}",{f},{g},{h}\n'
+        output.write(csv_line)
 
     return output.getvalue()
 
@@ -376,7 +402,7 @@ def create_pdf_export(todos: list) -> bytes:
         priority_colors = {
             "high": colors.red,
             "medium": colors.yellow,
-            "low": colors.green
+            "low": colors.green,
         }
 
         c.setFillColor(colors.black)
@@ -394,10 +420,12 @@ def create_pdf_export(todos: list) -> bytes:
         c.drawString(50, y + 30, f"⚡ {priority.capitalize()}")
 
         # Status
-        status_text = "✅ Abgeschlossen" if todo["status"] == "completed" else "⏳ Offen"
+        status_text = (
+            "✅ Abgeschlossen" if todo["status"] == "completed" else "⏳ Offen"
+        )
         c.setFillColor(colors.gray)
         c.drawString(50, y + 45, status_text)
-        
+
         # Zuweisung
         assigned_to = todo.get("assigned_to_name") or "-"
         c.setFont("Helvetica", 8)
@@ -417,6 +445,7 @@ def create_pdf_export(todos: list) -> bytes:
         pdf_data = f.read()
 
     import os
+
     os.remove("temp.pdf")
 
     return pdf_data
