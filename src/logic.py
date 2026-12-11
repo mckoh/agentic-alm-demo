@@ -1,7 +1,7 @@
 """Geschäftslogik für TODO-Verwaltung."""
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Dict, Optional
 from uuid import uuid4
@@ -47,7 +47,8 @@ class TodoManager:
         self,
         title: str,
         description: Optional[str] = None,
-        priority: str = "medium"
+        priority: str = "medium",
+        status: str = "open"
     ) -> Dict:
         """Erstellt einen neuen TODO."""
         if not title.strip():
@@ -57,13 +58,17 @@ class TodoManager:
         if priority_lower not in ["low", "medium", "high"]:
             raise ValueError("Priorität muss 'low', 'medium' oder 'high' sein")
 
-        now = datetime.utcnow().isoformat() + "Z"
+        status_lower = status.lower()
+        if status_lower not in ["open", "completed"]:
+            raise ValueError("Status muss 'open' oder 'completed' sein")
+
+        now = datetime.now(timezone.utc).isoformat() + "Z"
         todo = {
             "id": str(uuid4()),
             "title": title.strip(),
             "description": description.strip() if description else None,
             "priority": priority_lower,
-            "status": "open",
+            "status": status_lower,
             "created_at": now,
             "updated_at": now
         }
@@ -90,22 +95,26 @@ class TodoManager:
                         if kwargs["description"] else None
                     )
                 
-                # Priorität validieren
+                # Priorität validieren und aktualisieren
                 if "priority" in kwargs:
                     priority_lower = kwargs["priority"].lower()
                     if priority_lower not in ["low", "medium", "high"]:
                         raise ValueError("Priorität muss 'low', 'medium' oder 'high' sein")
                     todos[i]["priority"] = priority_lower
                 
-                # Status validieren
+                # Status validieren und aktualisieren
                 if "status" in kwargs:
                     status = kwargs["status"].lower()
                     if status not in ["open", "completed"]:
                         raise ValueError("Status muss 'open' oder 'completed' sein")
                     todos[i]["status"] = status
                 
+                # Titel aktualisieren (wenn vorhanden)
+                if "title" in kwargs:
+                    todos[i]["title"] = kwargs["title"].strip()
+                
                 # Timestamp aktualisieren
-                todos[i]["updated_at"] = datetime.utcnow().isoformat() + "Z"
+                todos[i]["updated_at"] = datetime.now(timezone.utc).isoformat() + "Z"
                 
                 self.save_todos(todos)
                 return True
@@ -133,7 +142,7 @@ class TodoManager:
                 current_status = todo["status"]
                 new_status = "completed" if current_status == "open" else "open"
                 todos[i]["status"] = new_status
-                todos[i]["updated_at"] = datetime.utcnow().isoformat() + "Z"
+                todos[i]["updated_at"] = datetime.now(timezone.utc).isoformat() + "Z"
                 
                 self.save_todos(todos)
                 return True
@@ -153,8 +162,12 @@ class TodoManager:
 
     def filter_by_status(self, status: str) -> List[Dict]:
         """Filtert TODOs nach Status."""
+        status_lower = status.lower()
+        if status_lower not in ["open", "completed"]:
+            raise ValueError("Status muss 'open' oder 'completed' sein")
+        
         todos = self._load_todos()
-        return [todo for todo in todos if todo["status"] == status.lower()]
+        return [todo for todo in todos if todo["status"] == status_lower]
 
     def filter_by_priority(self, priority: str) -> List[Dict]:
         """Filtert TODOs nach Priorität."""
