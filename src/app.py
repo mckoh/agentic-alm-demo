@@ -30,6 +30,49 @@ def main():
             "Priorität",
             ["Alle", "Low", "Medium", "High"]
         )
+        
+        # Benutzer-Verwaltung
+        if todo_manager.get_all_users():
+            user_list = todo_manager.get_all_users()
+            
+            # Button für Benutzer-Verwaltung
+            if st.button("👥 Benutzer verwalten", use_container_width=True):
+                st.subheader("Benutzerliste")
+                
+                for user in user_list:
+                    st.write(f"• {user['name']} ({user['id']})")
+                
+                # Neuen Benutzer hinzufügen
+                new_user_name = st.text_input("Neuen Benutzer hinzufügen:")
+                if new_user_name and st.button("Hinzufügen", use_container_width=True):
+                    try:
+                        todo_manager.add_user(new_user_name)
+                        st.success(f"Benutzer '{new_user_name}' hinzugefügt!")
+                        st.rerun()
+                    except ValueError as e:
+                        st.error(str(e))
+
+        # Filter nach zugewiesener Person
+        assignee_filter = st.selectbox(
+            "Zuweisung",
+            ["Alle", "Nach Person filtern"],
+            index=0
+        )
+        
+        if assignee_filter == "Nach Person filtern" and todo_manager.get_all_users():
+            user_list = todo_manager.get_all_users()
+            assignee_options = ["Alle"] + [user["name"] for user in user_list]
+            selected_assignee = st.selectbox(
+                "Filter nach:",
+                assignee_options,
+                index=1
+            )
+            if selected_assignee != "Alle":
+                # Finden der user_id
+                for user in user_list:
+                    if user["name"] == selected_assignee:
+                        assignee_filter_user = user["id"]
+                        break
 
         # Suche
         search_query = st.text_input("Suche in Titeln und Beschreibungen...")
@@ -60,6 +103,24 @@ def main():
                 index=1,  # Default: Medium
                 key="new_priority"
             )
+            
+            # Benutzer-Verwaltung in Sidebar
+            if todo_manager.get_all_users():
+                user_list = todo_manager.get_all_users()
+                assignee_options = ["Keine Zuweisung"] + [f"{u['id']} - {u['name']}" for u in user_list]
+                assigned_to_id = st.selectbox(
+                    "Zuweisen an",
+                    assignee_options,
+                    index=0,  # Default: Keine Zuweisung
+                    key="new_assigned_to"
+                )
+                # Nur ID extrahieren wenn nicht "Keine Zuweisung"
+                if assigned_to_id != "Keine Zuweisung":
+                    new_assigned_to_id = assigned_to_id.split(" - ")[0]
+                else:
+                    new_assigned_to_id = None
+            else:
+                new_assigned_to_id = None
 
         submitted = st.form_submit_button("TODO erstellen")
 
@@ -67,7 +128,8 @@ def main():
             todo_manager.create_todo(
                 title=title.strip(),
                 description=description.strip() if description else None,
-                priority=priority
+                priority=priority,
+                assigned_to_id=new_assigned_to_id
             )
             st.success("TODO erstellt!")
 
@@ -89,6 +151,17 @@ def main():
 
     if search_query:
         filtered_todos = todo_manager.search_todos(search_query)
+    
+    # Filter nach Zuweisung anwenden
+    if assignee_filter == "Nach Person filtern" and todo_manager.get_all_users():
+        user_list = todo_manager.get_all_users()
+        selected_assignee = None
+        for user in user_list:
+            if user["name"] == assignee_filter:
+                selected_assignee = user["id"]
+                break
+        if selected_assignee:
+            filtered_todos = todo_manager.filter_by_assignee(selected_assignee)
 
     # TODOs rendern
     if filtered_todos:
@@ -153,6 +226,11 @@ def render_todo_card(todo: dict, manager: TodoManager):
 
         if todo.get("description"):
             st.caption(todo["description"])
+        
+        # Zuweisung anzeigen
+        assigned_to_name = todo.get("assigned_to_name")
+        if assigned_to_name:
+            st.caption(f"👤 {assigned_to_name}")
 
     with col2:
         # Prioritäts-Indikator
@@ -216,6 +294,28 @@ def edit_todo(todo: dict, manager: TodoManager):
                 index=["Low", "Medium", "high"].index(todo["priority"]),
                 key=f"edit_priority_{todo['id']}"
             )
+            
+            # Zuweisung bearbeiten
+            if manager.get_all_users():
+                user_list = manager.get_all_users()
+                assignee_options = ["Keine Zuweisung"] + [f"{u['id']} - {u['name']}" for u in user_list]
+                current_assigned_to_id = todo.get("assigned_to_id")
+                if current_assigned_to_id:
+                    current_index = next((i for i, opt in enumerate(assignee_options) if opt.startswith(current_assigned_to_id)), 0)
+                else:
+                    current_index = 0
+                assigned_to_id = st.selectbox(
+                    "Zuweisen an",
+                    assignee_options,
+                    index=current_index,
+                    key=f"edit_assigned_to_{todo['id']}"
+                )
+                if assigned_to_id != "Keine Zuweisung":
+                    new_assigned_to_id = assigned_to_id.split(" - ")[0]
+                else:
+                    new_assigned_to_id = None
+            else:
+                new_assigned_to_id = None
 
         submitted = st.form_submit_button("Speichern")
 
@@ -225,7 +325,8 @@ def edit_todo(todo: dict, manager: TodoManager):
                     todo["id"],
                     title=title.strip(),
                     description=description.strip() if description else None,
-                    priority=priority
+                    priority=priority,
+                    assigned_to_id=new_assigned_to_id
                 )
                 st.success("TODO aktualisiert!")
                 st.rerun()
@@ -240,14 +341,15 @@ def create_csv_export(todos: list) -> str:
     output = io.StringIO()
 
     # Header
-    output.write("ID,Titel,Beschreibung,Priorität,Status,Erstellt,Aktualisiert\n")
+    output.write("ID,Titel,Beschreibung,Priorität,Status,Zuweisung,Erstellt,Aktualisiert\n")
 
     # Daten
     for todo in todos:
         description = todo.get("description", "") or ""
         status = "Abgeschlossen" if todo["status"] == "completed" else "Offen"
+        assigned_to = todo.get("assigned_to_name") or "-"
 
-        output.write(f'{todo["id"]},"{todo["title"]}","{description}","{todo["priority"]}","{status}",{todo["created_at"]},{todo["updated_at"]}\n')
+        output.write(f'{todo["id"]},"{todo["title"]}","{description}","{todo["priority"]}","{status}",{assigned_to},{todo["created_at"]},{todo["updated_at"]}\n')
 
     return output.getvalue()
 
@@ -295,8 +397,14 @@ def create_pdf_export(todos: list) -> bytes:
         status_text = "✅ Abgeschlossen" if todo["status"] == "completed" else "⏳ Offen"
         c.setFillColor(colors.gray)
         c.drawString(50, y + 45, status_text)
+        
+        # Zuweisung
+        assigned_to = todo.get("assigned_to_name") or "-"
+        c.setFont("Helvetica", 8)
+        c.setFillColor(colors.darkgray)
+        c.drawString(50, y + 60, f"👤 {assigned_to}")
 
-        y += 60
+        y += 75
 
         if y > height - 30:
             c.showPage()

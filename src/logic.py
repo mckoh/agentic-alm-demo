@@ -14,11 +14,45 @@ class TodoManager:
         self.data_path = Path(data_path)
         self._ensure_data_file()
 
+    def get_all_users(self) -> List[Dict]:
+        """Lädt alle Benutzer."""
+        return self._load_users()
+
+    def _load_users(self) -> List[Dict]:
+        """Lädt Benutzer aus der JSON-Datei."""
+        try:
+            with open(self.data_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                return data.get("users", [])
+        except (FileNotFoundError, json.JSONDecodeError):
+            return []
+
+    def _save_users(self, users: List[Dict]):
+        """Speichert Benutzer in der JSON-Datei."""
+        todos = self._load_todos()
+        data = {
+            "version": "2.0",
+            "schema_date": "2025-12-11",
+            "todos": todos,
+            "users": users
+        }
+        with open(self.data_path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+
     def _ensure_data_file(self):
         """Stellt sicher, dass die Daten-Datei existiert."""
         if not self.data_path.exists():
             self.data_path.parent.mkdir(parents=True, exist_ok=True)
-            self.save_todos([])
+            todos = []
+            users = []
+            data = {
+                "version": "2.0",
+                "schema_date": "2025-12-11",
+                "todos": todos,
+                "users": users
+            }
+            with open(self.data_path, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2, ensure_ascii=False)
 
     def _load_todos(self) -> List[Dict]:
         """Lädt TODOs aus der JSON-Datei."""
@@ -31,7 +65,13 @@ class TodoManager:
 
     def _save_todos(self, todos: List[Dict]):
         """Speichert TODOs in der JSON-Datei."""
-        data = {"version": "1.0", "schema_date": "2024-12-11", "todos": todos}
+        users = self._load_users()
+        data = {
+            "version": "2.0",
+            "schema_date": "2025-12-11",
+            "todos": todos,
+            "users": users
+        }
         with open(self.data_path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
 
@@ -48,7 +88,8 @@ class TodoManager:
         title: str,
         description: Optional[str] = None,
         priority: str = "medium",
-        status: str = "open"
+        status: str = "open",
+        assigned_to_id: Optional[str] = None
     ) -> Dict:
         """Erstellt einen neuen TODO."""
         if not title.strip():
@@ -63,15 +104,37 @@ class TodoManager:
             raise ValueError("Status muss 'open' oder 'completed' sein")
 
         now = datetime.now(timezone.utc).isoformat() + "Z"
+        
         todo = {
             "id": str(uuid4()),
             "title": title.strip(),
             "description": description.strip() if description else None,
             "priority": priority_lower,
             "status": status_lower,
+            "assigned_to_id": assigned_to_id,
+            "assigned_to_name": None,
             "created_at": now,
             "updated_at": now
         }
+
+        # Validierung: Wenn assigned_to_id angegeben, muss der Benutzer existieren
+        if assigned_to_id is not None:
+            users = self._load_users()
+            
+            # Prüfen ob User existiert ODER bereits durch TODO referenziert wird
+            existing_user_ids = set(u["id"] for u in users)
+            referenced_user_ids = set(t.get("assigned_to_id") for t in self._load_todos() if t.get("assigned_to_id"))
+            
+            if assigned_to_id not in existing_user_ids and assigned_to_id not in referenced_user_ids:
+                raise ValueError(f"Benutzer mit ID '{assigned_to_id}' nicht gefunden")
+
+        # Wenn assigned_to_id angegeben, Name setzen
+        if assigned_to_id is not None:
+            users = self._load_users()
+            for user in users:
+                if user["id"] == assigned_to_id:
+                    todo["assigned_to_name"] = user["name"]
+                    break
 
         todos = self._load_todos()
         todos.append(todo)
@@ -116,10 +179,61 @@ class TodoManager:
                 # Timestamp aktualisieren
                 todos[i]["updated_at"] = datetime.now(timezone.utc).isoformat() + "Z"
                 
+                # Assigned to aktualisieren (wenn vorhanden)
+                if "assigned_to_id" in kwargs:
+                    assigned_to_id = kwargs["assigned_to_id"]
+                    if assigned_to_id is not None:
+                        users = self._load_users()
+                        
+                        # Prüfen ob User existiert ODER bereits durch TODO referenziert wird
+                        existing_user_ids = set(u["id"] for u in users)
+                        referenced_user_ids = set(t.get("assigned_to_id") for t in todos if t.get("assigned_to_id"))
+                        
+                        if assigned_to_id not in existing_user_ids and assigned_to_id not in referenced_user_ids:
+                            raise ValueError(f"Benutzer mit ID '{assigned_to_id}' nicht gefunden")
+                        else:
+                            todos[i]["assigned_to_id"] = assigned_to_id
+                            for user in users:
+                                if user["id"] == assigned_to_id:
+                                    todos[i]["assigned_to_name"] = user["name"]
+                                    break
+                    else:
+                        todos[i]["assigned_to_id"] = None
+                        todos[i]["assigned_to_name"] = None
+                
                 self.save_todos(todos)
                 return True
         
         raise ValueError(f"TODO mit ID '{todo_id}' nicht gefunden")
+
+    def add_user(self, name: str) -> Dict:
+        """Fügt einen neuen Benutzer hinzu."""
+        if not name.strip():
+            raise ValueError("Name darf nicht leer sein")
+
+        users = self._load_users()
+        
+        # Prüfen ob Name bereits existiert
+        for user in users:
+            if user["name"].strip().lower() == name.strip().lower():
+                raise ValueError(f"Benutzer '{name}' existiert bereits")
+
+        new_user = {
+            "id": str(uuid4()),
+            "name": name.strip()
+        }
+
+        users.append(new_user)
+        self._save_users(users)
+        return new_user
+
+    def get_user(self, user_id: str) -> Optional[Dict]:
+        """Sucht einen Benutzer nach ID."""
+        users = self._load_users()
+        for user in users:
+            if user["id"] == user_id:
+                return user
+        return None
 
     def delete_todo(self, todo_id: str) -> bool:
         """Löscht einen TODO."""
@@ -128,6 +242,18 @@ class TodoManager:
         for i, todo in enumerate(todos):
             if todo["id"] == todo_id:
                 todos.pop(i)
+                
+                # Wenn der TODO zugewiesen war, prüfen ob noch andere TODOs diesen Benutzer nutzen
+                assigned_to_id = todo.get("assigned_to_id")
+                if assigned_to_id is not None:
+                    # Zählen wie viele TODOs diesen Benutzer noch nutzen
+                    remaining_count = sum(1 for t in todos if t.get("assigned_to_id") == assigned_to_id)
+                    if remaining_count == 0:
+                        # Kein anderer TODO nutzt diesen Benutzer mehr, löschen
+                        users = self._load_users()
+                        users = [u for u in users if u["id"] != assigned_to_id]
+                        self._save_users(users)
+                
                 self.save_todos(todos)
                 return True
         
@@ -173,3 +299,10 @@ class TodoManager:
         """Filtert TODOs nach Priorität."""
         todos = self._load_todos()
         return [todo for todo in todos if todo["priority"] == priority.lower()]
+
+    def filter_by_assignee(self, user_id: Optional[str]) -> List[Dict]:
+        """Filtert TODOs nach zugewiesener Person."""
+        todos = self._load_todos()
+        if user_id is None:
+            return [todo for todo in todos if todo.get("assigned_to_id") is None]
+        return [todo for todo in todos if todo.get("assigned_to_id") == user_id]
