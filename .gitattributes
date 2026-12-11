@@ -1,13 +1,29 @@
-# Text files should always be treated as text
-*.py text
-*.md text
-*.json text
-*.txt text
-*.toml text
-*.ini text
-*.cfg text
-*.yaml text
-*.yml text
+# Standard: Textdateien automatisch erkennen und im Repo immer als LF speichern
+* text=auto eol=lf
 
-# Line endings
-* text eol=lf
+# Python-, Markdown-, Konfigurations- und Web-Dateien strikt als LF
+*.py text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.jsonc text eol=lf
+*.sh text eol=lf
+
+# Windows-Batch-Dateien explizit als CRLF belassen
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binärdateien niemals verändern
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.xlsx binary
+*.db binary
+*.sqlite binary
+
+# Optional: Testdaten & Docs aus der GitHub-Sprachstatistik ausblenden
+docs/** linguist-documentation
+tests/fixtures/** linguist-vendored
