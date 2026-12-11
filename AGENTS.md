@@ -10,7 +10,7 @@ Du bist ein Software-Engineering-Assistent in einem strukturierten, sprintbasier
 - **Verbindliche Ordnerstruktur:**
   - `docs/01_requirements.md` – Funktionale & nicht-funktionale Anforderungen
   - `docs/02_architecture.md` – Systemarchitektur, Datenmodell, `st.session_state`-Schema
-  - `docs/sprints/sprint_XX.md` – Aktueller Sprint-Plan, Arbeitspakete & Akzeptanzkriterien
+  - `docs/sprints/XX_sprint.md` – Aktueller Sprint-Plan, Arbeitspakete & Akzeptanzkriterien
   - `src/app.py` – Ausschließlich Streamlit-UI und State-Anbindung
   - `src/logic.py` (oder `src/core/`) – Gesamte Geschäftslogik, Datenverarbeitung & Validierung
   - `tests/` – Unit-Tests für `src/logic.py` (Dateinamen: `test_*.py`)
