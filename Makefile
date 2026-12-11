@@ -1,42 +1,36 @@
-# TODO Manager - Makefile
+# Standardziel, wenn nur "make" eingegeben wird
+.DEFAULT_GOAL := help
 
-.PHONY: help venv install test format lint typecheck run clean
+# Python-Interpreter aus der virtuellen Umgebung nutzen
+PYTHON := .venv/bin/python
+STREAMLIT := .venv/bin/streamlit
+PYTEST := .venv/bin/pytest
 
-help:
-	@echo "TODO Manager - Entwicklungsaufgaben"
-	@echo ""
-	@echo "  venv    - Virtuelles Environment erstellen"
-	@echo "  install - Abhängigkeiten installieren"
-	@echo "  test    - Tests ausführen"
-	@echo "  format  - Code formatieren (black)"
-	@echo "  lint    - Linting (flake8)"
-	@echo "  typecheck - Typ-Checking (mypy)"
-	@echo "  run     - App starten"
-	@echo "  clean   - Temporäre Dateien löschen"
+.PHONY: help setup run test lint format check clean
 
-venv:
-	python -m venv .venv
-	@source .venv/bin/activate && pip install -r requirements.txt
+help: ## Zeigt alle verfügbaren Befehle an
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-15s\033[0m %s\n", $$1, $$2}'
 
-install:
-	source .venv/bin/activate && pip install -r requirements.txt
+setup: ## Erstellt .venv, installiert Abhängigkeiten und aktiviert pre-commit
+	python3 -m venv .venv
+	$(PYTHON) -m pip install --upgrade pip
+	$(PYTHON) -m pip install -e ".[dev]"
+	.venv/bin/pre-commit install
 
-test:
-	pytest tests/ -v
+run: ## Startet die Streamlit-App lokal
+	$(STREAMLIT) run src/app.py
 
-format:
-	black src/ tests/
+test: ## Führt alle Unit-Tests mit pytest aus
+	$(PYTEST) -v tests/
 
-lint:
-	flake8 src/ tests/
+format: ## Formatiert den Code automatisch mit black
+	.venv/bin/black src/ tests/
 
-typecheck:
-	mypy src/
+lint: ## Prüft Code-Stil (flake8) und Typen (mypy)
+	.venv/bin/flake8 src/ tests/
+	.venv/bin/mypy src/
 
-run:
-	streamlit run src/app.py
+check: lint test ## Führt vollständiges Qualitäts-Gate (Linter + Typen + Tests) aus
 
-clean:
-	find . -type d -name "__pycache__" -exec rm -rf {} +
-	find . -type f -name "*.pyc" -delete
-	find . -type f -name "*.pyo" -delete
+clean: ## Entfernt temporäre Cache-Dateien
+	rm -rf .pytest_cache .mypy_cache __pycache__ src/__pycache__ tests/__pycache__
