@@ -7,22 +7,28 @@
 ```text
 ├── docs/
 │   ├── 01_requirements.md    # Fachliche Anforderungen & User Stories
-│   └── 02_architecture.md    # Tech-Stack, Datenmodell, UI-Aufbau
+│   ├── 02_architecture.md    # Tech-Stack, Datenmodell, st.session_state-Schema
+│   └── sprints/
+│       ├── 01_sprint.md      # Sprint Backlog für Sprint 1
+│       └── 02_sprint.md      # Sprint Backlog für Sprint 2
 ├── src/
-│   └── app.py                # Einstiegspunkt für Streamlit
-├── tests/
-├── AGENTS.md                 # Projektregeln & Leitplanken für OpenCode
-└── pyproject.toml            # Abhängigkeiten (streamlit, pytest, etc.)
-
+│   ├── app.py                # Ausschließlich Streamlit-UI und State-Anbindung
+│   └── logic.py              # Geschäftslogik, Datenverarbeitung & Validierung
+├── tests/                   # Unit-Tests für src/logic.py (Dateinamen: test_*.py)
+├── AGENTS.md                # Projektregeln & Leitplanken für OpenCode
+├── pyproject.toml           # Abhängigkeiten (streamlit, pytest, black, flake8, mypy)
+└── .venv/                   # Python-Umgebung (Python 3.12+)
 ```
 
 2. **`AGENTS.md` (Projekt-Leitplanken) erstellen:** OpenCode liest automatisch eine `AGENTS.md` im Root-Verzeichnis ein. Definiere dort kurze, verbindliche Regeln.
 
-3. **Modelle vorbereiten:** führe `ollama create devstral-opencode -f models/Modelfile_devstral` bzw. `ollama create qwen-opencode -f models/Modelfile_qwen` im Terminal aus, um ein Modell-Manifest mit erweitertemm Kontext-Fenster und passender Tempertur zu erzeugen. Dieser Schritt ist optional, falls diese beiden Manifests `devstral-opencode` und `qwen-opencode` bereits von `ollama list` gelistet werden bzw. falls ein anderes Modell verwendet wird.
+3. **Modelle vorbereiten:** führe `ollama create devstral-opencode -f models/Modelfile_devstral` bzw. `ollama create qwen-opencode -f models/Modelfile_qwen` im Terminal aus, um ein Modell-Manifest mit erweitertem Kontext-Fenster und passender Temperatur zu erzeugen. Dieser Schritt ist optional, falls diese beiden Manifests `devstral-opencode` und `qwen-opencode` bereits von `ollama list` gelistet werden bzw. falls ein anderes Modell verwendet wird.
 
 4. **`opencode.json` anpassen:** Falls ein anderes Modell verwendet werden soll, muss die Referenz im opencode Manifest verändert werden.
 
-4. **OpenCode im VS Code-Terminal starten:** Öffne das integrierte Terminal in VS Code und starte `opencode`. Prüfe ob die richtigen Modelle aktiv sind.
+5. **Umgebung & Tools aktivieren:** Lege `.venv/` an und aktiviere `pre-commit` (installiert pytest, black, flake8, mypy).
+
+6. **OpenCode im VS Code-Terminal starten:** Öffne das integrierte Terminal in VS Code und starte `opencode`. Prüfe ob die richtigen Modelle aktiv sind.
 
 ## Phase 2: Planung & Spezifikation (Plan Mode)
 
@@ -42,15 +48,15 @@ Arbeite mit den Studierenden bewusst **inkrementell** (ein Arbeitspaket pro Prom
 
 1. **Grundgerüst & Umgebung aufsetzen:** Im **Build Mode** (`Tab`):
 
-> "Setze Arbeitspaket 1 aus `@docs/02_architecture.md` um: Erstelle die virtuelle Umgebung, installiere `streamlit` und `pytest`, und baue ein lauffähiges Minimal-Skelett in `src/app.py`."
+> "Setze Arbeitspaket 1 aus `@docs/02_architecture.md` um: Erstelle die virtuelle Umgebung `.venv/`, aktiviere `pre-commit` (pytest, black, flake8, mypy), installiere `streamlit`, und baue ein lauffähiges Minimal-Skelett in `src/app.py`."
 
 2. **Kernlogik & Tests vor UI-Feinschliff:** Lasse zuerst die Python-Logik inklusive Tests bauen, bevor Streamlit-Widgets hinzugefügt werden. OpenCode kann über sein Bash-Tool `pytest` selbstständig ausführen und Fehler iterativ beheben:
 
-> "Implementiere die Kernlogik aus `@docs/02_architecture.md` in `src/logic.py` sowie passende Unit-Tests in `tests/test_logic.py`. Führe `pytest` aus und behebe eventuelle Fehler, bis alle Tests grün sind."
+> "Implementiere die Kernlogik aus `@docs/02_architecture.md` in `src/logic.py` sowie passende Unit-Tests in `tests/test_logic.py`. Führe `pytest` aus, behebe Typfehler (`mypy`) und Linting-Fehler (`flake8`, `black`), bis alle Tests grün sind."
 
 3. **Streamlit-UI anbinden & verifizieren:** Binde die getestete Logik an die Oberfläche an:
 
-> "Verbinde `src/logic.py` mit der Oberfläche in `src/app.py` gemäß dem Session-State-Schema in `@docs/02_architecture.md`. Starte die App testweise im Headless-Modus oder prüfe auf Import-/Syntaxfehler."
+> "Verbinde `src/logic.py` mit der Oberfläche in `src/app.py` gemäß dem Session-State-Schema in `@docs/02_architecture.md`. Starte die App testweise im Headless-Modus oder prüfe auf Import-/Syntaxfehler. Führe `pytest`, `mypy` und `flake8` durch."
 
 4. **Saubere ALM-Schleife pro Feature:** Für jedes weitere Feature gilt derselbe Takt:
 
