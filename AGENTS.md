@@ -15,7 +15,12 @@ Du bist ein Software-Engineering-Assistent in einem strukturierten, sprintbasier
   - `src/logic.py` (oder `src/core/`) – Gesamte Geschäftslogik, Datenverarbeitung & Validierung
   - `tests/` – Unit-Tests für `src/logic.py` (Dateinamen: `test_*.py`)
 
-## 2. Architektur-Regel: Strikte Trennung von UI und Logik
+## Arbeitsumgebung
+
+1. **Ordnung:** Halte das Repository ordentlich und vermeide Konfigurationsdateien, soweit wie möglich (z. B. `.dockerignore`, `.editorconfig`, `.gitattributes`). Frage nach, falls du solche Dateien erstellen möchtest.
+2. **Docker:** Bereite das Repository nicht auf die Produktion eines Docker-Images vor.
+
+## Architektur-Regel: Strikte Trennung von UI und Logik
 
 1. **Keine Geschäftslogik in `src/app.py`:**
    - `src/app.py` darf nur Streamlit-Widgets (`st.button`, `st.selectbox`, etc.), Layout-Container und `st.session_state`-Zuweisungen enthalten.
@@ -24,7 +29,7 @@ Du bist ein Software-Engineering-Assistent in einem strukturierten, sprintbasier
    - Die Geschäftslogik muss vollständig unabhängig von Streamlit importierbar und mit `pytest` testbar sein.
    - Nutze Type Hints für alle Funktionssignaturen in `src/logic.py` (für `mypy`).
 
-## 3. Sprint-Workflow & Scope-Begrenzung
+## Sprint-Workflow & Scope-Begrenzung
 
 1. **Single Source of Truth:**
    - Lies vor jeder Aufgabe `docs/02_architecture.md` und das aktuell aktive Sprint-Dokument (`docs/sprints/XX_sprint.md`).
@@ -35,7 +40,7 @@ Du bist ein Software-Engineering-Assistent in einem strukturierten, sprintbasier
    - Wenn der Nutzer nach einem Plan, einer Analyse oder Architektur-Vorschlägen fragt, gib ausschließlich einen strukturierten Text-Plan aus und nimm keine Dateiänderungen vor.
    - Ändere `docs/02_architecture.md` mit, falls sich während eines Sprints Datenstrukturen oder das `st.session_state`-Schema ändern.
 
-## 4. Test-Driven Development (TDD) & Qualitäts-Gate
+## Test-Driven Development (TDD) & Qualitäts-Gate
 
 Arbeite bei jedem Implementierungsauftrag zwingend in dieser Reihenfolge:
 
@@ -49,7 +54,7 @@ Arbeite bei jedem Implementierungsauftrag zwingend in dieser Reihenfolge:
 4. **UI-Integration:**
    - Binde die getestete Funktion erst dann in `src/app.py` ein, wenn alle zugehörigen Unit-Tests grün sind.
 
-## 5. Git- & Output-Konventionen
+## Git- & Output-Konventionen
 
 - Schlage nach jedem abgeschlossenen, grünen Arbeitspaket eine präzise Conventional-Commit-Nachricht vor (z. B. `feat(sprint-01): add data validation logic`).
 - Halte Antworten im Chat kurz und technisch präzise. Erkläre kurz *was* geändert wurde und *wie* es verifiziert wurde (`pytest`-Ergebnis).
